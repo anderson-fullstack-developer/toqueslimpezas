@@ -35,7 +35,7 @@ Tudo está em `lib/business.ts`: nome, slogan, WhatsApp, logótipo, serviços, f
 - [ ] Confirmar com a cliente que está bem mostrar a foto "depois" do micro-ondas: vê-se o reflexo de uma pessoa a fotografar com o telemóvel.
 - [ ] Zona de atuação (hoje: "Contacte-nos para confirmar a disponibilidade na sua zona").
 - [ ] Horários (omitidos).
-- [ ] Email (omitido).
+- [x] Email: toquedelimpezas@hotmail.com (dado pela cliente a 30/11/2026), nos contactos, no rodapé e na Política de Privacidade.
 - [ ] Dados legais para a Política de Privacidade: nome da entidade ou empresária, NIF, morada e contacto para pedidos de privacidade.
 - [ ] Domínio próprio (ex.: toquedelimpezas.pt), se quiser.
 

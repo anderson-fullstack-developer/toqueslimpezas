@@ -3,6 +3,7 @@ export const business = {
   slogan: 'Transformamos espaços em excelência',
   whatsappNumber: '351919293809',
   whatsappDisplay: '+351 919 293 809',
+  email: 'toquedelimpezas@hotmail.com',
   // Logótipo da cliente (versão completa, versão clara para fundos escuros e só o símbolo).
   logo: { full: '/logo-toque-de-limpezas.png', light: '/logo-toque-de-limpezas-claro.png', mark: '/logo-marca.png' } as
     { full: string; light: string; mark: string } | null,
