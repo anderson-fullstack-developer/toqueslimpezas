@@ -1,0 +1,14 @@
+# Netlify deteta o Next.js e instala sozinha o runtime (@netlify/plugin-nextjs).
+[build]
+  command = "pnpm build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_PUBLIC_NETLIFY_FORMS_ENABLED = "true"
+
+# Imagens e logótipos: cache longa (os nomes mudam se a imagem mudar).
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
