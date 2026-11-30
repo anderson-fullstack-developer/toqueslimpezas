@@ -15,15 +15,13 @@ Website de página única (Next.js 16, React 19, TypeScript, Tailwind 4), pronto
 1. Pôr a pasta num repositório no GitHub (privado).
 2. Na Netlify: **Add new site → Import an existing project** e escolher o repositório.
 3. Não é preciso configurar nada: o `netlify.toml` já define o comando (`pnpm build`), a pasta (`.next`) e o Node 22. A Netlify deteta o Next.js e instala o runtime sozinha.
-4. Depois da primeira publicação: **Forms → Enable form detection** e publicar de novo (Deploys → Trigger deploy).
-5. Testar o formulário no site publicado. Os pedidos aparecem em **Forms → pedido-orcamento**.
-   Para receber por email: Forms → Notifications → Email notification.
+4. Testar no telemóvel: o formulário deve abrir o WhatsApp com a mensagem preenchida.
 6. Se mudar o endereço (domínio próprio), a variável `URL` da Netlify atualiza sozinha o sitemap, o robots e as imagens de partilha.
 
 ## Como o formulário funciona
-- O site envia os pedidos para `public/__forms.html`, uma cópia estática do formulário que a Netlify deteta na publicação (é o método recomendado com o runtime do Next.js).
-- Os nomes dos campos têm de ser iguais nos dois sítios: `nome`, `contacto`, `servico`, `localidade`, `mensagem`, `consentimento`.
-- Fora da Netlify (por exemplo, em `pnpm dev`), o formulário avisa que o envio só funciona depois de publicado e sugere o WhatsApp. Não finge que enviou.
+- O pedido é enviado **por WhatsApp**: ao carregar em "Enviar pedido por WhatsApp", o site monta uma mensagem em texto simples (sem emojis) com o nome, o contacto, o serviço, a localidade e os detalhes, e abre a conversa com o +351 919 293 809. O cliente só tem de carregar em enviar.
+- O site não guarda nem envia dados para nenhum servidor (sem Netlify Forms). A Política de Privacidade explica isto.
+- Os campos obrigatórios e o consentimento têm de estar preenchidos antes de abrir o WhatsApp.
 
 ## Alterar dados
 Tudo está em `lib/business.ts`: nome, slogan, WhatsApp, logótipo, serviços, fotografias e endereço do site.

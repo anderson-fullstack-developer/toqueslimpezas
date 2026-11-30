@@ -5,7 +5,6 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  NEXT_PUBLIC_NETLIFY_FORMS_ENABLED = "true"
 
 # Imagens e logótipos: cache longa (os nomes mudam se a imagem mudar).
 [[headers]]

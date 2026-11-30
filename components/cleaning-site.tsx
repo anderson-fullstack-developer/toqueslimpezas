@@ -277,45 +277,49 @@ function Process() {
       <div className="process-cta"><div><span className="eyebrow"><span className="eyebrow-line" /> Estamos aqui para ajudar</span><h3>Precisa de ajuda com a limpeza do seu espaço?</h3></div><a className="button button-gold" href={whatsappUrl('Olá! Preciso de ajuda com a limpeza do meu espaço. Gostaria de pedir um orçamento.')} target="_blank" rel="noreferrer">Peça o seu orçamento <ArrowUpRight size={16} /></a></div></div></section>
 }
 
-function ContactForm() {
-  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
-  const [errorMessage, setErrorMessage] = useState('')
+// O pedido é enviado por WhatsApp: o formulário monta a mensagem (texto simples) e abre a conversa.
+// O site não guarda nem envia os dados para nenhum servidor.
+export function buildWhatsappRequest(data: { nome: string; contacto: string; servico: string; localidade?: string; mensagem: string }) {
+  const lines = [
+    'Olá! Gostaria de pedir um orçamento à Toque de Limpezas.',
+    '',
+    `Nome: ${data.nome.trim()}`,
+    `Contacto: ${data.contacto.trim()}`,
+    `Serviço: ${data.servico.trim()}`,
+  ]
+  if (data.localidade?.trim()) lines.push(`Localidade: ${data.localidade.trim()}`)
+  lines.push('', 'Detalhes:', data.mensagem.trim())
+  return lines.join('\n')
+}
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+function ContactForm() {
+  const [sent, setSent] = useState(false)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     if (!form.reportValidity()) return
-    if (process.env.NEXT_PUBLIC_NETLIFY_FORMS_ENABLED !== 'true') {
-      setStatus('error')
-      setErrorMessage('O envio do formulário fica disponível após a publicação na Netlify com a deteção de formulários ativada. Até lá, envie o seu pedido por WhatsApp.')
-      return
-    }
-    setStatus('sending')
-    setErrorMessage('')
-    const formData = new FormData(form)
-    const encoded = new URLSearchParams()
-    formData.forEach((value, key) => encoded.append(key, String(value)))
-    try {
-      const response = await fetch('/__forms.html', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: encoded.toString() })
-      if (!response.ok) throw new Error('Não foi possível enviar o pedido. Tente novamente ou contacte-nos por WhatsApp.')
-      setStatus('success')
-      form.reset()
-    } catch (error) {
-      setStatus('error')
-      setErrorMessage(error instanceof Error ? error.message : 'Ocorreu um erro. Contacte-nos por WhatsApp.')
-    }
+    const d = new FormData(form)
+    const text = buildWhatsappRequest({
+      nome: String(d.get('nome') ?? ''), contacto: String(d.get('contacto') ?? ''), servico: String(d.get('servico') ?? ''),
+      localidade: String(d.get('localidade') ?? ''), mensagem: String(d.get('mensagem') ?? ''),
+    })
+    const url = whatsappUrl(text)
+    // Aberto no próprio clique (senão o browser bloqueia a janela). No telemóvel abre a app do WhatsApp.
+    // Sem 'noopener' no window.open (com ele o browser devolve sempre null); a ligação ao site é cortada a seguir.
+    const win = window.open(url, '_blank')
+    if (win) win.opener = null
+    else window.location.href = url
+    setSent(true)
   }
 
-  return <form className="contact-form" name="pedido-orcamento" method="POST" action="/" data-netlify="true" data-netlify-honeypot="bot-field" onSubmit={handleSubmit}>
-    <input type="hidden" name="form-name" value="pedido-orcamento" />
-    <p className="honeypot" aria-hidden="true"><label>Não preencher: <input name="bot-field" tabIndex={-1} autoComplete="off" /></label></p>
+  return <form className="contact-form" name="pedido-orcamento" onSubmit={handleSubmit} noValidate={false}>
     <div className="form-row"><label><span className="label-text">O seu nome <b>*</b></span><input name="nome" type="text" autoComplete="name" placeholder="Como se chama?" required /></label><label><span className="label-text">Telemóvel ou email <b>*</b></span><input name="contacto" type="text" autoComplete="tel" inputMode="text" placeholder="Como podemos responder?" required /></label></div>
-    <div className="form-row"><label><span className="label-text">Serviço pretendido <b>*</b></span><span className="select-wrap"><select name="servico" defaultValue="" required><option value="" disabled>Escolha um serviço</option>{services.map(service => <option key={service.title} value={service.title}>{service.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label><label><span className="label-text">Localidade</span><input name="localidade" type="text" autoComplete="address-level2" placeholder="A sua zona" /></label></div>
+    <div className="form-row"><label><span className="label-text">Serviço pretendido <b>*</b></span><span className="select-wrap"><select name="servico" defaultValue="" required><option value="" disabled>Escolha um serviço</option>{services.map(service => <option key={service.title} value={service.title}>{service.title}</option>)}<option value="Outro tipo de limpeza">Outro tipo de limpeza</option></select><ChevronDown size={16} aria-hidden="true" /></span></label><label><span className="label-text">Localidade</span><input name="localidade" type="text" autoComplete="address-level2" placeholder="A sua zona" /></label></div>
     <label><span className="label-text">Conte-nos um pouco mais <b>*</b></span><textarea name="mensagem" rows={4} placeholder="Descreva o espaço e aquilo de que precisa..." required /></label>
     <label className="consent"><input name="consentimento" type="checkbox" value="aceite" required /><span>Li e aceito o tratamento dos meus dados para resposta a este pedido, conforme a <Link href="/politica-de-privacidade">Política de Privacidade</Link>. <b>*</b></span></label>
-    {status === 'success' && <p className="form-feedback success-feedback" role="status"><Check size={17} /> Pedido enviado. Obrigado pelo seu contacto; responderemos assim que possível.</p>}
-    {status === 'error' && <p className="form-feedback error-feedback" role="alert">{errorMessage}</p>}
-    <div className="form-submit-row"><button className="button button-dark" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'A enviar…' : 'Enviar pedido'} <ArrowUpRight size={16} /></button><span>Os seus dados são utilizados apenas para responder ao pedido.</span></div>
+    {sent && <p className="form-feedback success-feedback" role="status"><Check size={17} /> A mensagem foi preparada no WhatsApp. Para concluir, carregue em enviar na conversa.</p>}
+    <div className="form-submit-row"><button className="button button-dark" type="submit"><MessageCircle size={17} /> Enviar pedido por WhatsApp</button><span>O pedido é enviado pelo WhatsApp para {business.whatsappDisplay}. O site não guarda os seus dados.</span></div>
   </form>
 }
 
